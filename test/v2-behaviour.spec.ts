@@ -56,6 +56,13 @@ describe('2.0 behaviour', () => {
     });
   });
 
+  it('rejects dot-segment and empty path parameters', async () => {
+    for (const value of ['..', '.', '']) {
+      await expect(service().customer.fetch(value)).rejects.toThrow('Invalid path parameter');
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('URL-encodes path parameters', async () => {
     fetchMock.mockResolvedValue(json(200));
 

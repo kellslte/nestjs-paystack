@@ -16,10 +16,19 @@ import { HttpRequestOptions, RetryOptions } from './interfaces';
  */
 export function route(strings: TemplateStringsArray, ...values: unknown[]): string {
   return strings.reduce(
-    (path, part, i) =>
-      path + part + (i < values.length ? encodeURIComponent(String(values[i])) : ''),
+    (path, part, i) => path + part + (i < values.length ? segment(values[i]) : ''),
     '',
   );
+}
+
+// `.` and `..` are not encoded by encodeURIComponent and would be resolved as dot segments
+// by the URL parser, so they must be rejected rather than sent to a different endpoint.
+function segment(value: unknown): string {
+  const text = String(value);
+  if (text === '' || text === '.' || text === '..') {
+    throw new Error('Invalid path parameter');
+  }
+  return encodeURIComponent(text);
 }
 
 export abstract class BaseService {
