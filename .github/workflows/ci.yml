@@ -16,7 +16,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [20, 22]
+        node-version: [22, 24]
 
     steps:
       - name: Checkout code
@@ -32,11 +32,11 @@ jobs:
         run: npm ci
 
       - name: Run linting
-        if: matrix.node-version == 20
+        if: matrix.node-version == 22
         run: npm run lint
 
       - name: Check formatting
-        if: matrix.node-version == 20
+        if: matrix.node-version == 22
         run: npm run format:check
 
       - name: Build package
@@ -46,11 +46,11 @@ jobs:
         run: npm test
 
       - name: Run tests with coverage
-        if: matrix.node-version == 20
+        if: matrix.node-version == 22
         run: npm run test:cov
 
       - name: Upload coverage to Codecov
-        if: matrix.node-version == 20
+        if: matrix.node-version == 22
         uses: codecov/codecov-action@v3
         with:
           file: ./coverage/lcov.info
@@ -80,3 +80,45 @@ jobs:
 
       - name: Check for outdated dependencies
         run: npm outdated || true
+
+  smoke:
+    runs-on: ubuntu-latest
+    needs: validate
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['20.19.0', '22', '24']
+        nest: ['10', '11', '12']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and pack the package
+        run: |
+          npm run build
+          npm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Install the package into a fresh app on Nest ${{ matrix.nest }}
+        run: |
+          mkdir "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/scwar-nestjs-paystack-*.tgz @nestjs/common@${{ matrix.nest }} @nestjs/core@${{ matrix.nest }} reflect-metadata rxjs@7
+          cp "$GITHUB_WORKSPACE/scripts/smoke.js" .
+
+      - name: Run smoke test
+        working-directory: ${{ runner.temp }}/smoke
+        env:
+          PAYSTACK_PACKAGE: '@scwar/nestjs-paystack'
+        run: node smoke.js

@@ -17,6 +17,19 @@ import { SplitService } from './services/split.service';
 import { SettlementService } from './services/settlement.service';
 import { PlanService } from './services/plan.service';
 import { WebhookService } from './services/webhook.service';
+import { BulkChargeService } from './services/bulk-charge.service';
+import { SubaccountService } from './services/subaccount.service';
+import { TerminalService } from './services/terminal.service';
+import { VirtualTerminalService } from './services/virtual-terminal.service';
+import { DirectDebitService } from './services/direct-debit.service';
+import { DedicatedAccountService } from './services/dedicated-account.service';
+import { ApplePayService } from './services/apple-pay.service';
+import { PaymentRequestService } from './services/payment-request.service';
+import { ProductService } from './services/product.service';
+import { StorefrontService } from './services/storefront.service';
+import { OrderService } from './services/order.service';
+import { IntegrationService } from './services/integration.service';
+import { MiscellaneousService } from './services/miscellaneous.service';
 
 @Injectable()
 export class PaystackService {
@@ -36,6 +49,19 @@ export class PaystackService {
   public readonly settlement: SettlementService;
   public readonly plan: PlanService;
   public readonly webhook: WebhookService;
+  public readonly bulkCharge: BulkChargeService;
+  public readonly subaccount: SubaccountService;
+  public readonly terminal: TerminalService;
+  public readonly virtualTerminal: VirtualTerminalService;
+  public readonly directDebit: DirectDebitService;
+  public readonly dedicatedAccount: DedicatedAccountService;
+  public readonly applePay: ApplePayService;
+  public readonly paymentRequest: PaymentRequestService;
+  public readonly product: ProductService;
+  public readonly storefront: StorefrontService;
+  public readonly order: OrderService;
+  public readonly integration: IntegrationService;
+  public readonly miscellaneous: MiscellaneousService;
 
   constructor(@Inject(PAYSTACK_MODULE_OPTIONS) private readonly options: PaystackModuleOptions) {
     this.transaction = new TransactionService(this.options);
@@ -54,6 +80,19 @@ export class PaystackService {
     this.settlement = new SettlementService(this.options);
     this.plan = new PlanService(this.options);
     this.webhook = new WebhookService(this.options);
+    this.bulkCharge = new BulkChargeService(this.options);
+    this.subaccount = new SubaccountService(this.options);
+    this.terminal = new TerminalService(this.options);
+    this.virtualTerminal = new VirtualTerminalService(this.options);
+    this.directDebit = new DirectDebitService(this.options);
+    this.dedicatedAccount = new DedicatedAccountService(this.options);
+    this.applePay = new ApplePayService(this.options);
+    this.paymentRequest = new PaymentRequestService(this.options);
+    this.product = new ProductService(this.options);
+    this.storefront = new StorefrontService(this.options);
+    this.order = new OrderService(this.options);
+    this.integration = new IntegrationService(this.options);
+    this.miscellaneous = new MiscellaneousService(this.options);
   }
 
   /**

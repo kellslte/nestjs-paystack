@@ -1,10 +1,9 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
   PaystackModuleOptions,
   VerifyAccountNumberRequest,
   VerifyAccountNumberResponse,
   VerifyCardBinResponse,
-  VerifyBVNResponse,
 } from '../interfaces';
 
 export class VerificationService extends BaseService {
@@ -19,10 +18,6 @@ export class VerificationService extends BaseService {
   }
 
   async verifyCardBin(bin: string): Promise<VerifyCardBinResponse | any> {
-    return this.get<VerifyCardBinResponse>(`/decision/bin/${bin}`);
-  }
-
-  async verifyBVN(bvn: string): Promise<VerifyBVNResponse | any> {
-    return this.get<VerifyBVNResponse>(`/bank/resolve_bvn/${bvn}`);
+    return this.get<VerifyCardBinResponse>(route`/decision/bin/${bin}`);
   }
 }

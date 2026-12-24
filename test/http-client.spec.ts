@@ -1,24 +1,22 @@
 import { HttpClient } from '../src/http-client';
 import { PaystackError } from '../src/errors/paystack.error';
 
+import type { Mock } from 'vitest';
+
 // Mock fetch globally
-global.fetch = jest.fn();
-global.AbortController = jest.fn().mockImplementation(() => ({
-  signal: 'test-signal',
-  abort: jest.fn(),
-}));
+global.fetch = vi.fn();
 
 describe('HttpClient', () => {
   let httpClient: HttpClient;
 
   beforeEach(() => {
     httpClient = new HttpClient();
-    jest.clearAllMocks();
-    jest.useFakeTimers();
+    vi.clearAllMocks();
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('should be defined', () => {
@@ -45,10 +43,10 @@ describe('HttpClient', () => {
         status: 200,
         statusText: 'OK',
         headers: new Map([['content-type', 'application/json']]),
-        json: jest.fn().mockResolvedValue({ success: true }),
+        json: vi.fn().mockResolvedValue({ success: true }),
       };
 
-      (global.fetch as jest.Mock).mockResolvedValue(mockResponse);
+      (global.fetch as Mock).mockResolvedValue(mockResponse);
 
       const result = await httpClient.request(mockOptions, mockRetryOptions);
 
@@ -67,7 +65,7 @@ describe('HttpClient', () => {
         status: 500,
         statusText: 'Internal Server Error',
         headers: new Map([['content-type', 'application/json']]),
-        json: jest.fn().mockResolvedValue({ message: 'Server error' }),
+        json: vi.fn().mockResolvedValue({ message: 'Server error' }),
       };
 
       const mockSuccessResponse = {
@@ -75,10 +73,10 @@ describe('HttpClient', () => {
         status: 200,
         statusText: 'OK',
         headers: new Map([['content-type', 'application/json']]),
-        json: jest.fn().mockResolvedValue({ success: true }),
+        json: vi.fn().mockResolvedValue({ success: true }),
       };
 
-      (global.fetch as jest.Mock)
+      (global.fetch as Mock)
         .mockResolvedValueOnce(mockErrorResponse)
         .mockResolvedValueOnce(mockSuccessResponse);
 
@@ -99,10 +97,10 @@ describe('HttpClient', () => {
         status: 500,
         statusText: 'Internal Server Error',
         headers: new Map([['content-type', 'application/json']]),
-        json: jest.fn().mockResolvedValue({ message: 'Server error' }),
+        json: vi.fn().mockResolvedValue({ message: 'Server error' }),
       };
 
-      (global.fetch as jest.Mock).mockResolvedValue(mockErrorResponse);
+      (global.fetch as Mock).mockResolvedValue(mockErrorResponse);
 
       await expect(
         httpClient.request(mockOptions, { ...mockRetryOptions, retries: 1 }),
@@ -117,10 +115,10 @@ describe('HttpClient', () => {
         status: 400,
         statusText: 'Bad Request',
         headers: new Map([['content-type', 'application/json']]),
-        json: jest.fn().mockResolvedValue({ message: 'Bad request' }),
+        json: vi.fn().mockResolvedValue({ message: 'Bad request' }),
       };
 
-      (global.fetch as jest.Mock).mockResolvedValue(mockErrorResponse);
+      (global.fetch as Mock).mockResolvedValue(mockErrorResponse);
 
       await expect(httpClient.request(mockOptions, mockRetryOptions)).rejects.toThrow(
         PaystackError,
@@ -132,7 +130,7 @@ describe('HttpClient', () => {
     it('should use custom retry logic when provided', async () => {
       const customRetryOptions = {
         ...mockRetryOptions,
-        shouldRetry: jest.fn().mockReturnValue(false),
+        shouldRetry: vi.fn().mockReturnValue(false),
       };
 
       const mockErrorResponse = {
@@ -140,10 +138,10 @@ describe('HttpClient', () => {
         status: 500,
         statusText: 'Internal Server Error',
         headers: new Map([['content-type', 'application/json']]),
-        json: jest.fn().mockResolvedValue({ message: 'Server error' }),
+        json: vi.fn().mockResolvedValue({ message: 'Server error' }),
       };
 
-      (global.fetch as jest.Mock).mockResolvedValue(mockErrorResponse);
+      (global.fetch as Mock).mockResolvedValue(mockErrorResponse);
 
       await expect(httpClient.request(mockOptions, customRetryOptions)).rejects.toThrow(
         PaystackError,
@@ -158,7 +156,7 @@ describe('HttpClient', () => {
     it('should parse JSON response', async () => {
       const mockResponse = {
         headers: new Map([['content-type', 'application/json']]),
-        json: jest.fn().mockResolvedValue({ data: 'test' }),
+        json: vi.fn().mockResolvedValue({ data: 'test' }),
       };
 
       const result = await httpClient['parseResponse'](mockResponse as any);
@@ -168,7 +166,7 @@ describe('HttpClient', () => {
     it('should parse text response', async () => {
       const mockResponse = {
         headers: new Map([['content-type', 'text/plain']]),
-        text: jest.fn().mockResolvedValue('test text'),
+        text: vi.fn().mockResolvedValue('test text'),
       };
 
       const result = await httpClient['parseResponse'](mockResponse as any);
@@ -187,7 +185,7 @@ describe('HttpClient', () => {
     it('should handle JSON parse errors gracefully', async () => {
       const mockResponse = {
         headers: new Map([['content-type', 'application/json']]),
-        json: jest.fn().mockRejectedValue(new Error('Parse error')),
+        json: vi.fn().mockRejectedValue(new Error('Parse error')),
       };
 
       const result = await httpClient['parseResponse'](mockResponse as any);

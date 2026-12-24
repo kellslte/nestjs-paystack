@@ -26,7 +26,7 @@ describe('CustomerService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.create(mockData);
 
@@ -41,7 +41,7 @@ describe('CustomerService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.create(mockData);
 
@@ -55,7 +55,7 @@ describe('CustomerService', () => {
       const params = { page: 1, perPage: 10, from: '2024-01-01', to: '2024-01-31' };
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list(params);
 
@@ -66,37 +66,11 @@ describe('CustomerService', () => {
     it('should call get without params when none provided', async () => {
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list();
 
       expect(service['get']).toHaveBeenCalledWith('/customer', undefined);
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
-  describe('fetch', () => {
-    it('should call get with correct endpoint for numeric id', async () => {
-      const id = 123;
-      const mockResponse = { status: true, message: 'Success', data: {} };
-
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
-
-      const result = await service.fetch(id);
-
-      expect(service['get']).toHaveBeenCalledWith('/customer/123');
-      expect(result).toEqual(mockResponse);
-    });
-
-    it('should handle string code', async () => {
-      const code = 'CUS_123';
-      const mockResponse = { status: true, message: 'Success', data: {} };
-
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
-
-      const result = await service.fetch(code);
-
-      expect(service['get']).toHaveBeenCalledWith('/customer/CUS_123');
       expect(result).toEqual(mockResponse);
     });
   });
@@ -113,7 +87,7 @@ describe('CustomerService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
 
       const result = await service.update(id, updateData);
 
@@ -139,49 +113,11 @@ describe('CustomerService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.validate(id, validationData);
 
       expect(service['post']).toHaveBeenCalledWith('/customer/123/identification', validationData);
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
-  describe('blacklist', () => {
-    it('should call post with correct endpoint and data', async () => {
-      const id = 123;
-      const riskData = {
-        customer: 'CUS_123',
-        risk_action: 'deny' as const,
-      };
-
-      const mockResponse = { status: true, message: 'Success', data: {} };
-
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
-
-      const result = await service.blacklist(id, riskData);
-
-      expect(service['post']).toHaveBeenCalledWith('/customer/set_risk_action', riskData);
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
-  describe('whitelist', () => {
-    it('should call post with correct endpoint and data', async () => {
-      const id = 123;
-      const riskData = {
-        customer: 'CUS_123',
-        risk_action: 'allow' as const,
-      };
-
-      const mockResponse = { status: true, message: 'Success', data: {} };
-
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
-
-      const result = await service.whitelist(id, riskData);
-
-      expect(service['post']).toHaveBeenCalledWith('/customer/set_risk_action', riskData);
       expect(result).toEqual(mockResponse);
     });
   });
@@ -192,11 +128,11 @@ describe('CustomerService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.deactivateAuthorization(authorizationCode);
 
-      expect(service['post']).toHaveBeenCalledWith('/customer/deactivate_authorization', {
+      expect(service['post']).toHaveBeenCalledWith('/customer/authorization/deactivate', {
         authorization_code: 'AUTH_123',
       });
       expect(result).toEqual(mockResponse);

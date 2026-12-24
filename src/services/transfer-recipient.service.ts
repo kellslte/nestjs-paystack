@@ -1,4 +1,4 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
   CreateTransferRecipientRequest,
   CreateTransferRecipientResponse,
@@ -22,6 +22,10 @@ export class TransferRecipientService extends BaseService {
     return this.post<CreateTransferRecipientResponse>('/transferrecipient', data);
   }
 
+  async bulkCreate(batch: CreateTransferRecipientRequest[]): Promise<any> {
+    return this.post('/transferrecipient/bulk', { batch });
+  }
+
   async list(
     params?: ListTransferRecipientsRequest,
   ): Promise<ListTransferRecipientsResponse | any> {
@@ -29,17 +33,17 @@ export class TransferRecipientService extends BaseService {
   }
 
   async fetch(idOrCode: string | number): Promise<FetchTransferRecipientResponse | any> {
-    return this.get<FetchTransferRecipientResponse>(`/transferrecipient/${idOrCode}`);
+    return this.get<FetchTransferRecipientResponse>(route`/transferrecipient/${idOrCode}`);
   }
 
   async update(
     idOrCode: string | number,
     data: UpdateTransferRecipientRequest,
   ): Promise<UpdateTransferRecipientResponse | any> {
-    return this.put<UpdateTransferRecipientResponse>(`/transferrecipient/${idOrCode}`, data);
+    return this.put<UpdateTransferRecipientResponse>(route`/transferrecipient/${idOrCode}`, data);
   }
 
   async remove(idOrCode: string | number): Promise<DeleteTransferRecipientResponse | any> {
-    return this.delete<DeleteTransferRecipientResponse>(`/transferrecipient/${idOrCode}`);
+    return this.delete<DeleteTransferRecipientResponse>(route`/transferrecipient/${idOrCode}`);
   }
 }

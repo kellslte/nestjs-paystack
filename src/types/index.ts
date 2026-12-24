@@ -126,6 +126,8 @@ export interface PaystackPaginationMeta {
   page: number;
   perPage: number;
   pageCount: number;
+  next?: string;
+  previous?: string;
   next_cursor?: string;
   previous_cursor?: string;
 }

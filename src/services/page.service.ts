@@ -1,4 +1,4 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
   CheckSlugAvailabilityResponse,
   CreatePageRequest,
@@ -25,17 +25,21 @@ export class PageService extends BaseService {
   }
 
   async fetch(idOrSlug: string | number): Promise<FetchPageResponse | any> {
-    return this.get<FetchPageResponse>(`/page/${idOrSlug}`);
+    return this.get<FetchPageResponse>(route`/page/${idOrSlug}`);
   }
 
   async update(
     idOrSlug: string | number,
     data: UpdatePageRequest,
   ): Promise<UpdatePageResponse | any> {
-    return this.put<UpdatePageResponse>(`/page/${idOrSlug}`, data);
+    return this.put<UpdatePageResponse>(route`/page/${idOrSlug}`, data);
   }
 
   async checkSlug(slug: string): Promise<CheckSlugAvailabilityResponse | any> {
-    return this.get<CheckSlugAvailabilityResponse>(`/page/check_slug_availability/${slug}`);
+    return this.get<CheckSlugAvailabilityResponse>(route`/page/check_slug_availability/${slug}`);
+  }
+
+  async addProducts(id: number, products: Array<number | string>): Promise<any> {
+    return this.post(route`/page/${id}/product`, { products });
   }
 }

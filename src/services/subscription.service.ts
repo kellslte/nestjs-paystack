@@ -1,4 +1,4 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
   ActivateSubscriptionRequest,
   ActivateSubscriptionResponse,
@@ -25,17 +25,28 @@ export class SubscriptionService extends BaseService {
   }
 
   async fetch(idOrCode: string | number): Promise<FetchSubscriptionResponse | any> {
-    return this.get<FetchSubscriptionResponse>(`/subscription/${idOrCode}`);
+    return this.get<FetchSubscriptionResponse>(route`/subscription/${idOrCode}`);
   }
 
-  async activate(
-    idOrCode: string | number,
-    data: ActivateSubscriptionRequest,
-  ): Promise<ActivateSubscriptionResponse | any> {
-    return this.post<ActivateSubscriptionResponse>(`/subscription/activate/${idOrCode}`, data);
+  /**
+   * Enable a subscription, using its code and email token
+   */
+  async activate(data: ActivateSubscriptionRequest): Promise<ActivateSubscriptionResponse | any> {
+    return this.post<ActivateSubscriptionResponse>('/subscription/enable', data);
   }
 
-  async cancel(idOrCode: string | number): Promise<CancelSubscriptionResponse | any> {
-    return this.post<CancelSubscriptionResponse>(`/subscription/disable/${idOrCode}`);
+  /**
+   * Disable a subscription, using its code and email token
+   */
+  async cancel(data: ActivateSubscriptionRequest): Promise<CancelSubscriptionResponse | any> {
+    return this.post<CancelSubscriptionResponse>('/subscription/disable', data);
+  }
+
+  async manageLink(code: string): Promise<any> {
+    return this.get(route`/subscription/${code}/manage/link`);
+  }
+
+  async sendManageEmail(code: string): Promise<any> {
+    return this.post(route`/subscription/${code}/manage/email`);
   }
 }

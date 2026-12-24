@@ -34,7 +34,7 @@ describe('PageService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.create(mockData);
 
@@ -48,7 +48,7 @@ describe('PageService', () => {
       const params = { page: 1, perPage: 10, active: true };
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list(params);
 
@@ -59,7 +59,7 @@ describe('PageService', () => {
     it('should call get without params when none provided', async () => {
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list();
 
@@ -73,7 +73,7 @@ describe('PageService', () => {
       const id = 123;
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.fetch(id);
 
@@ -85,7 +85,7 @@ describe('PageService', () => {
       const slug = 'test-page';
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.fetch(slug);
 
@@ -107,7 +107,7 @@ describe('PageService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
 
       const result = await service.update(id, updateData);
 
@@ -121,7 +121,7 @@ describe('PageService', () => {
       const slug = 'test-page';
       const mockResponse = { status: true, message: 'Success', data: { available: true } };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.checkSlug(slug);
 

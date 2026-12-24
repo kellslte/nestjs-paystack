@@ -28,7 +28,7 @@ describe('TransferRecipientService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.create(mockData);
 
@@ -42,7 +42,7 @@ describe('TransferRecipientService', () => {
       const params = { page: 1, perPage: 10 };
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list(params);
 
@@ -53,7 +53,7 @@ describe('TransferRecipientService', () => {
     it('should call get without params when none provided', async () => {
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list();
 
@@ -67,7 +67,7 @@ describe('TransferRecipientService', () => {
       const id = 123;
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.fetch(id);
 
@@ -79,7 +79,7 @@ describe('TransferRecipientService', () => {
       const code = 'RECIPIENT_123';
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.fetch(code);
 
@@ -99,7 +99,7 @@ describe('TransferRecipientService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
 
       const result = await service.update(id, updateData);
 
@@ -113,7 +113,7 @@ describe('TransferRecipientService', () => {
       const id = 123;
       const mockResponse = { status: true, message: 'Success', data: null };
 
-      jest.spyOn(service as any, 'delete').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'delete').mockResolvedValue(mockResponse);
 
       const result = await service.remove(id);
 
@@ -125,7 +125,7 @@ describe('TransferRecipientService', () => {
       const code = 'RECIPIENT_123';
       const mockResponse = { status: true, message: 'Success', data: null };
 
-      jest.spyOn(service as any, 'delete').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'delete').mockResolvedValue(mockResponse);
 
       const result = await service.remove(code);
 

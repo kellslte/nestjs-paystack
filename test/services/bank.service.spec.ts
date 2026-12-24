@@ -27,7 +27,7 @@ describe('BankService', () => {
       };
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.listBanks(params);
 
@@ -38,38 +38,11 @@ describe('BankService', () => {
     it('should call get without params when none provided', async () => {
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.listBanks();
 
       expect(service['get']).toHaveBeenCalledWith('/bank', undefined);
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
-  describe('listBranches', () => {
-    it('should call get with correct endpoint and params', async () => {
-      const bankId = 123;
-      const params = { page: 1, perPage: 10 };
-      const mockResponse = { status: true, message: 'Success', data: [] };
-
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
-
-      const result = await service.listBranches(bankId, params);
-
-      expect(service['get']).toHaveBeenCalledWith('/bank/123/branches', params);
-      expect(result).toEqual(mockResponse);
-    });
-
-    it('should call get without params when none provided', async () => {
-      const bankId = 123;
-      const mockResponse = { status: true, message: 'Success', data: [] };
-
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
-
-      const result = await service.listBranches(bankId);
-
-      expect(service['get']).toHaveBeenCalledWith('/bank/123/branches', undefined);
       expect(result).toEqual(mockResponse);
     });
   });

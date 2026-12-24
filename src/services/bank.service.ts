@@ -1,11 +1,6 @@
 import { BaseService } from '../base.service';
 import { PaystackModuleOptions } from '../interfaces';
-import {
-  ListBankBranchesRequest,
-  ListBankBranchesResponse,
-  ListBanksRequest,
-  ListBanksResponse,
-} from '../interfaces/bank.interface';
+import { ListBanksRequest, ListBanksResponse } from '../interfaces/bank.interface';
 
 export class BankService extends BaseService {
   constructor(options: PaystackModuleOptions) {
@@ -16,10 +11,18 @@ export class BankService extends BaseService {
     return this.get<ListBanksResponse>('/bank', params);
   }
 
-  async listBranches(
-    bankId: number,
-    params?: ListBankBranchesRequest,
-  ): Promise<ListBankBranchesResponse | any> {
-    return this.get<ListBankBranchesResponse>(`/bank/${bankId}/branches`, params);
+  /**
+   * Validate a bank account's details (name, number, type, bank code and document)
+   */
+  async validate(data: {
+    account_name: string;
+    account_number: string;
+    account_type: string;
+    bank_code: string;
+    country_code: string;
+    document_type: string;
+    document_number?: string;
+  }): Promise<any> {
+    return this.post('/bank/validate', data);
   }
 }

@@ -27,3 +27,16 @@ export * from './types';
 // Error exports
 export { PaystackError } from './errors/paystack.error';
 export { PaystackWebhookSignatureError } from './errors/paystack-webhook-signature.error';
+export { BulkChargeService } from './services/bulk-charge.service';
+export { SubaccountService } from './services/subaccount.service';
+export { TerminalService } from './services/terminal.service';
+export { VirtualTerminalService } from './services/virtual-terminal.service';
+export { DirectDebitService } from './services/direct-debit.service';
+export { DedicatedAccountService } from './services/dedicated-account.service';
+export { ApplePayService } from './services/apple-pay.service';
+export { PaymentRequestService } from './services/payment-request.service';
+export { ProductService } from './services/product.service';
+export { StorefrontService } from './services/storefront.service';
+export { OrderService } from './services/order.service';
+export { IntegrationService } from './services/integration.service';
+export { MiscellaneousService } from './services/miscellaneous.service';

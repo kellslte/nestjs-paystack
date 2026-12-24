@@ -1,4 +1,4 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
   CreateRefundRequest,
   CreateRefundResponse,
@@ -22,6 +22,13 @@ export class RefundService extends BaseService {
   }
 
   async fetch(id: number): Promise<FetchRefundResponse | any> {
-    return this.get<FetchRefundResponse>(`/refund/${id}`);
+    return this.get<FetchRefundResponse>(route`/refund/${id}`);
+  }
+
+  async retryWithCustomerDetails(
+    id: number,
+    data: { refund_account_details: Record<string, any> },
+  ): Promise<any> {
+    return this.post(route`/refund/retry_with_customer_details/${id}`, data);
   }
 }

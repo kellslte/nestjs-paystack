@@ -1,6 +1,35 @@
+import {
+  DEFAULT_MAX_RETRY_DELAY,
+  DEFAULT_RETRIES,
+  DEFAULT_RETRY_DELAY,
+  DEFAULT_TIMEOUT,
+  PAYSTACK_API_BASE_URL,
+} from './constants';
 import { PaystackModuleOptions } from './interfaces';
 import { HttpClient } from './http-client';
-import { RetryOptions } from './interfaces';
+import { HttpRequestOptions, RetryOptions } from './interfaces';
+
+/**
+ * Builds an endpoint path, URL-encoding every interpolated value.
+ *
+ * route`/transaction/verify/${reference}`
+ */
+export function route(strings: TemplateStringsArray, ...values: unknown[]): string {
+  return strings.reduce(
+    (path, part, i) => path + part + (i < values.length ? segment(values[i]) : ''),
+    '',
+  );
+}
+
+// `.` and `..` are not encoded by encodeURIComponent and would be resolved as dot segments
+// by the URL parser, so they must be rejected rather than sent to a different endpoint.
+function segment(value: unknown): string {
+  const text = String(value);
+  if (text === '' || text === '.' || text === '..') {
+    throw new Error('Invalid path parameter');
+  }
+  return encodeURIComponent(text);
+}
 
 export abstract class BaseService {
   protected readonly httpClient: HttpClient;
@@ -12,7 +41,7 @@ export abstract class BaseService {
   }
 
   protected getBaseUrl(): string {
-    return this.options.baseUrl || 'https://api.paystack.co';
+    return this.options.baseUrl || PAYSTACK_API_BASE_URL;
   }
 
   protected getHeaders(): Record<string, string> {
@@ -22,65 +51,49 @@ export abstract class BaseService {
     };
   }
 
-  protected getRetryOptions(): RetryOptions {
-    return {
-      retries: this.options.retries || 3,
-      retryDelay: this.options.retryDelay || 1000,
-      maxRetryDelay: this.options.maxRetryDelay || 10000,
+  protected getRetryOptions(method: HttpRequestOptions['method'] = 'GET'): RetryOptions {
+    const retryOptions: RetryOptions = {
+      retries: this.options.retries ?? DEFAULT_RETRIES,
+      retryDelay: this.options.retryDelay ?? DEFAULT_RETRY_DELAY,
+      maxRetryDelay: this.options.maxRetryDelay ?? DEFAULT_MAX_RETRY_DELAY,
     };
+
+    // A write may have taken effect even when its response was lost, so retrying
+    // it on a timeout or 5xx could charge or transfer twice. Only rate limits
+    // (429), which Paystack rejects before processing, are safe to retry.
+    if (method !== 'GET') {
+      retryOptions.shouldRetry = (error) => error.status === 429;
+    }
+
+    return retryOptions;
   }
 
   protected async get<T>(endpoint: string, params?: Record<string, any>): Promise<T> {
-    const url = this.buildUrl(endpoint, params);
-    const response = await this.httpClient.request(
-      {
-        method: 'GET',
-        url,
-        headers: this.getHeaders(),
-        timeout: this.options.timeout,
-      },
-      this.getRetryOptions(),
-    );
-    return response.data;
+    return this.send<T>('GET', this.buildUrl(endpoint, params));
   }
 
   protected async post<T>(endpoint: string, data?: any): Promise<T> {
-    const response = await this.httpClient.request(
-      {
-        method: 'POST',
-        url: `${this.getBaseUrl()}${endpoint}`,
-        headers: this.getHeaders(),
-        body: data,
-        timeout: this.options.timeout,
-      },
-      this.getRetryOptions(),
-    );
-    return response.data;
+    return this.send<T>('POST', `${this.getBaseUrl()}${endpoint}`, data);
   }
 
   protected async put<T>(endpoint: string, data?: any): Promise<T> {
-    const response = await this.httpClient.request(
-      {
-        method: 'PUT',
-        url: `${this.getBaseUrl()}${endpoint}`,
-        headers: this.getHeaders(),
-        body: data,
-        timeout: this.options.timeout,
-      },
-      this.getRetryOptions(),
-    );
-    return response.data;
+    return this.send<T>('PUT', `${this.getBaseUrl()}${endpoint}`, data);
   }
 
-  protected async delete<T>(endpoint: string): Promise<T> {
-    const response = await this.httpClient.request(
+  protected async delete<T>(endpoint: string, data?: any): Promise<T> {
+    return this.send<T>('DELETE', `${this.getBaseUrl()}${endpoint}`, data);
+  }
+
+  private async send<T>(method: HttpRequestOptions['method'], url: string, body?: any): Promise<T> {
+    const response = await this.httpClient.request<T>(
       {
-        method: 'DELETE',
-        url: `${this.getBaseUrl()}${endpoint}`,
+        method,
+        url,
         headers: this.getHeaders(),
-        timeout: this.options.timeout,
+        body,
+        timeout: this.options.timeout ?? DEFAULT_TIMEOUT,
       },
-      this.getRetryOptions(),
+      this.getRetryOptions(method),
     );
     return response.data;
   }

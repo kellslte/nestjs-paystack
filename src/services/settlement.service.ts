@@ -1,6 +1,5 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
-  FetchSettlementResponse,
   ListSettlementsRequest,
   ListSettlementsResponse,
   PaystackModuleOptions,
@@ -15,7 +14,7 @@ export class SettlementService extends BaseService {
     return this.get<ListSettlementsResponse>('/settlement', params);
   }
 
-  async fetch(id: number): Promise<FetchSettlementResponse | any> {
-    return this.get<FetchSettlementResponse>(`/settlement/${id}`);
+  async transactions(id: number): Promise<any> {
+    return this.get(route`/settlement/${id}/transactions`);
   }
 }

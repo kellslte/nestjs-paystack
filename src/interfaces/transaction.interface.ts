@@ -307,31 +307,6 @@ export interface ChargeAuthorizationResponse {
   };
 }
 
-export interface CheckAuthorizationRequest {
-  authorization_code: string;
-  amount: number;
-  email: string;
-  currency?: string;
-}
-
-export interface CheckAuthorizationResponse {
-  status: boolean;
-  message: string;
-  data: {
-    amount: number;
-    currency: string;
-    channel: string;
-    authorization_code: string;
-    card_type: string;
-    bank: string;
-    country_code: string;
-    brand: string;
-    reusable: boolean;
-    signature: string;
-    account_name: string | null;
-  };
-}
-
 export interface ExportTransactionsRequest {
   from?: string;
   to?: string;
@@ -345,37 +320,4 @@ export interface ExportTransactionsResponse {
   data: {
     path: string;
   };
-}
-
-export interface RequestReauthorizationRequest {
-  amount: number;
-  email: string;
-  authorization_code: string;
-  currency?: string;
-  reference?: string;
-  metadata?: Record<string, any>;
-}
-
-export interface RequestReauthorizationResponse {
-  status: boolean;
-  message: string;
-  data: {
-    status: string;
-    message: string;
-    data: {
-      authorization_url: string;
-      access_code: string;
-      reference: string;
-    };
-  };
-}
-
-export interface SendTransactionReceiptRequest {
-  email: string;
-  transaction_id: number;
-}
-
-export interface SendTransactionReceiptResponse {
-  status: boolean;
-  message: string;
 }

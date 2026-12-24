@@ -31,7 +31,7 @@ describe('VerificationService', () => {
         },
       };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.verifyAccountNumber(accountData);
 
@@ -58,39 +58,11 @@ describe('VerificationService', () => {
         },
       };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.verifyCardBin(bin);
 
       expect(service['get']).toHaveBeenCalledWith('/decision/bin/408408');
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
-  describe('verifyBVN', () => {
-    it('should call get with correct endpoint', async () => {
-      const bvn = '12345678901';
-      const mockResponse = {
-        status: true,
-        message: 'Success',
-        data: {
-          bvn: '12345678901',
-          first_name: 'John',
-          last_name: 'Doe',
-          date_of_birth: '1990-01-01',
-          phone_number: '08012345678',
-          registration_date: '2010-01-01',
-          enrollment_bank: 'Test Bank',
-          enrollment_branch: 'Test Branch',
-          image: null,
-        },
-      };
-
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
-
-      const result = await service.verifyBVN(bvn);
-
-      expect(service['get']).toHaveBeenCalledWith('/bank/resolve_bvn/12345678901');
       expect(result).toEqual(mockResponse);
     });
   });

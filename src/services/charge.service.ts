@@ -1,4 +1,4 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import { PaystackModuleOptions } from '../interfaces';
 import {
   CheckPendingChargeResponse,
@@ -39,7 +39,17 @@ export class ChargeService extends BaseService {
     return this.post<SubmitBirthdayResponse>('/charge/submit_birthday', data);
   }
 
+  async submitAddress(data: {
+    address: string;
+    city: string;
+    state: string;
+    zip_code: string;
+    reference: string;
+  }): Promise<any> {
+    return this.post('/charge/submit_address', data);
+  }
+
   async checkPending(reference: string): Promise<CheckPendingChargeResponse | any> {
-    return this.get<CheckPendingChargeResponse>(`/charge/${reference}`);
+    return this.get<CheckPendingChargeResponse>(route`/charge/${reference}`);
   }
 }
