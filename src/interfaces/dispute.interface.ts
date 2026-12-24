@@ -158,37 +158,3 @@ export interface AddEvidenceResponse {
     updated_at: string;
   };
 }
-
-export interface UploadEvidenceRequest {
-  filename: string;
-  url: string;
-}
-
-export interface UploadEvidenceResponse {
-  status: boolean;
-  message: string;
-  data: {
-    id: number;
-    domain: string;
-    amount: number;
-    currency: string;
-    status: string;
-    resolution: string;
-    category: string;
-    transaction_reference: string;
-    transaction_id: number;
-    customer: {
-      id: number;
-      first_name: string | null;
-      last_name: string | null;
-      email: string;
-      customer_code: string;
-      phone: string | null;
-      metadata: Record<string, any> | null;
-      risk_action: string;
-      international_format_phone: string | null;
-    };
-    created_at: string;
-    updated_at: string;
-  };
-}

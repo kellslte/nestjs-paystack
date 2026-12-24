@@ -31,23 +31,3 @@ export interface VerifyCardBinResponse {
     linked_bank_id: number;
   };
 }
-
-export interface VerifyBVNRequest {
-  bvn: string;
-}
-
-export interface VerifyBVNResponse {
-  status: boolean;
-  message: string;
-  data: {
-    bvn: string;
-    first_name: string;
-    last_name: string;
-    date_of_birth: string;
-    phone_number: string;
-    registration_date: string;
-    enrollment_bank: string;
-    enrollment_branch: string;
-    image: string | null;
-  };
-}
