@@ -37,7 +37,7 @@ module.exports = tseslint.config(
       },
       globals: {
         ...globals.node,
-        ...globals.jest,
+        ...globals.vitest,
       },
     },
     rules: {

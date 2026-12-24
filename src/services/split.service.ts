@@ -1,4 +1,4 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
   CreateSplitRequest,
   CreateSplitResponse,
@@ -28,21 +28,21 @@ export class SplitService extends BaseService {
   }
 
   async fetch(idOrCode: string | number): Promise<FetchSplitResponse | any> {
-    return this.get<FetchSplitResponse>(`/split/${idOrCode}`);
+    return this.get<FetchSplitResponse>(route`/split/${idOrCode}`);
   }
 
   async update(
     idOrCode: string | number,
     data: UpdateSplitRequest,
   ): Promise<UpdateSplitResponse | any> {
-    return this.put<UpdateSplitResponse>(`/split/${idOrCode}`, data);
+    return this.put<UpdateSplitResponse>(route`/split/${idOrCode}`, data);
   }
 
   async addSubaccount(
     idOrCode: string | number,
     data: AddSubaccountToSplitRequest,
   ): Promise<AddSubaccountToSplitResponse | any> {
-    return this.post<AddSubaccountToSplitResponse>(`/split/${idOrCode}/subaccount/add`, data);
+    return this.post<AddSubaccountToSplitResponse>(route`/split/${idOrCode}/subaccount/add`, data);
   }
 
   async removeSubaccount(
@@ -50,7 +50,7 @@ export class SplitService extends BaseService {
     data: RemoveSubaccountFromSplitRequest,
   ): Promise<RemoveSubaccountFromSplitResponse | any> {
     return this.post<RemoveSubaccountFromSplitResponse>(
-      `/split/${idOrCode}/subaccount/remove`,
+      route`/split/${idOrCode}/subaccount/remove`,
       data,
     );
   }

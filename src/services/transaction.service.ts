@@ -1,16 +1,13 @@
+import { BaseService, route } from '../base.service';
+import { PaystackModuleOptions } from '../interfaces';
 import {
   InitializeTransactionResponse,
   ListTransactionsResponse,
   FetchTransactionResponse,
   VerifyTransactionResponse,
   ChargeAuthorizationResponse,
-  CheckAuthorizationResponse,
   ExportTransactionsResponse,
-  RequestReauthorizationResponse,
-  SendTransactionReceiptResponse,
-} from 'src/interfaces/transaction.interface';
-import { BaseService } from '../base.service';
-import { PaystackModuleOptions } from '../interfaces';
+} from '../interfaces/transaction.interface';
 
 export class TransactionService extends BaseService {
   constructor(options: PaystackModuleOptions) {
@@ -30,9 +27,11 @@ export class TransactionService extends BaseService {
     invoice_limit?: number;
     channels?: string[];
     split_code?: string;
+    split?: Record<string, any>;
     subaccount?: string;
     transaction_charge?: number;
     bearer?: 'account' | 'subaccount';
+    label?: string;
     metadata?: Record<string, any>;
   }): Promise<InitializeTransactionResponse> {
     return this.post('/transaction/initialize', data);
@@ -42,7 +41,7 @@ export class TransactionService extends BaseService {
    * Verify a transaction
    */
   async verify(reference: string): Promise<VerifyTransactionResponse | any> {
-    return this.get<VerifyTransactionResponse>(`/transaction/verify/${reference}`);
+    return this.get<VerifyTransactionResponse>(route`/transaction/verify/${reference}`);
   }
 
   /**
@@ -56,6 +55,15 @@ export class TransactionService extends BaseService {
     from?: string;
     to?: string;
     amount?: number;
+    settlement?: number;
+    channel?: string;
+    split_code?: string;
+    subaccount_code?: string;
+    terminal_id?: string;
+    customer_code?: string;
+    next?: string;
+    previous?: string;
+    use_cursor?: boolean;
   }): Promise<ListTransactionsResponse | any> {
     return this.get<ListTransactionsResponse>('/transaction', params);
   }
@@ -64,7 +72,21 @@ export class TransactionService extends BaseService {
    * Fetch a transaction
    */
   async fetch(id: number): Promise<FetchTransactionResponse | any> {
-    return this.get<FetchTransactionResponse>(`/transaction/${id}`);
+    return this.get<FetchTransactionResponse>(route`/transaction/${id}`);
+  }
+
+  /**
+   * Get the timeline of a transaction
+   */
+  async timeline(id: number): Promise<any> {
+    return this.get(route`/transaction/timeline/${id}`);
+  }
+
+  /**
+   * Get the total amount received across transactions
+   */
+  async totals(params?: { from?: string; to?: string }): Promise<any> {
+    return this.get('/transaction/totals', params);
   }
 
   /**
@@ -76,21 +98,29 @@ export class TransactionService extends BaseService {
     authorization_code: string;
     reference?: string;
     currency?: string;
+    split_code?: string;
+    split?: Record<string, any>;
+    subaccount?: string;
+    transaction_charge?: number;
+    bearer?: 'account' | 'subaccount';
+    queue?: boolean;
     metadata?: Record<string, any>;
   }): Promise<ChargeAuthorizationResponse | any> {
     return this.post<ChargeAuthorizationResponse>('/transaction/charge_authorization', data);
   }
 
   /**
-   * Check authorization
+   * Debit part of an authorization's balance
    */
-  async checkAuthorization(data: {
-    authorization_code: string;
-    amount: number;
+  async partialDebit(data: {
     email: string;
-    currency?: string;
-  }): Promise<CheckAuthorizationResponse | any> {
-    return this.post<CheckAuthorizationResponse>('/transaction/check_authorization', data);
+    amount: number;
+    authorization_code: string;
+    currency: string;
+    at_least?: number;
+    reference?: string;
+  }): Promise<any> {
+    return this.post('/transaction/partial_debit', data);
   }
 
   /**
@@ -99,33 +129,13 @@ export class TransactionService extends BaseService {
   async export(params?: {
     from?: string;
     to?: string;
+    status?: string;
+    customer?: number;
+    subaccount_code?: string;
+    settlement?: number;
     settled?: boolean;
     payment_page?: number;
   }): Promise<ExportTransactionsResponse | any> {
     return this.get<ExportTransactionsResponse>('/transaction/export', params);
-  }
-
-  /**
-   * Request reauthorization
-   */
-  async requestReauthorization(data: {
-    amount: number;
-    email: string;
-    authorization_code: string;
-    currency?: string;
-    reference?: string;
-    metadata?: Record<string, any>;
-  }): Promise<RequestReauthorizationResponse | any> {
-    return this.post<RequestReauthorizationResponse>('/transaction/request_reauthorization', data);
-  }
-
-  /**
-   * Send transaction receipt
-   */
-  async sendReceipt(data: {
-    email: string;
-    transaction_id: number;
-  }): Promise<SendTransactionReceiptResponse | any> {
-    return this.post<SendTransactionReceiptResponse>('/transaction/send_receipt', data);
   }
 }

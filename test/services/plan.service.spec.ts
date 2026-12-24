@@ -26,7 +26,7 @@ describe('PlanService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.create(mockData);
 
@@ -40,7 +40,7 @@ describe('PlanService', () => {
       const params = { page: 1, perPage: 10, status: 'active' };
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list(params);
 
@@ -51,7 +51,7 @@ describe('PlanService', () => {
     it('should call get without params when none provided', async () => {
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list();
 
@@ -65,7 +65,7 @@ describe('PlanService', () => {
       const id = 123;
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.fetch(id);
 
@@ -77,7 +77,7 @@ describe('PlanService', () => {
       const code = 'PLAN_123';
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.fetch(code);
 
@@ -97,7 +97,7 @@ describe('PlanService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
 
       const result = await service.update(id, updateData);
 

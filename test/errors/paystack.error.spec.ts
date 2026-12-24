@@ -30,7 +30,7 @@ describe('PaystackError', () => {
     it('should capture stack trace when available', () => {
       // Mock Error.captureStackTrace
       const originalCaptureStackTrace = Error.captureStackTrace;
-      Error.captureStackTrace = jest.fn();
+      Error.captureStackTrace = vi.fn();
 
       const errorWithStack = new PaystackError('Test error', 500, 'TEST_ERROR');
 

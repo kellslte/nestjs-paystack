@@ -1,4 +1,4 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
   CreatePlanRequest,
   CreatePlanResponse,
@@ -15,34 +15,22 @@ export class PlanService extends BaseService {
     super(options);
   }
 
-  /**
-   * Create a plan
-   */
   async create(data: CreatePlanRequest): Promise<CreatePlanResponse | any> {
     return this.post<CreatePlanResponse>('/plan', data);
   }
 
-  /**
-   * List plans
-   */
   async list(params?: ListPlansRequest): Promise<ListPlansResponse | any> {
     return this.get<ListPlansResponse>('/plan', params);
   }
 
-  /**
-   * Fetch a plan
-   */
   async fetch(idOrCode: string | number): Promise<FetchPlanResponse | any> {
-    return this.get<FetchPlanResponse>(`/plan/${idOrCode}`);
+    return this.get<FetchPlanResponse>(route`/plan/${idOrCode}`);
   }
 
-  /**
-   * Update a plan
-   */
   async update(
     idOrCode: string | number,
     data: UpdatePlanRequest,
   ): Promise<UpdatePlanResponse | any> {
-    return this.put<UpdatePlanResponse>(`/plan/${idOrCode}`, data);
+    return this.put<UpdatePlanResponse>(route`/plan/${idOrCode}`, data);
   }
 }

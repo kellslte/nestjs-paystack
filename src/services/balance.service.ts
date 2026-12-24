@@ -2,7 +2,7 @@ import {
   CheckBalanceResponse,
   ListLedgerRequest,
   ListLedgerResponse,
-} from 'src/interfaces/balance.interface';
+} from '../interfaces/balance.interface';
 import { BaseService } from '../base.service';
 import { PaystackModuleOptions } from '../interfaces';
 

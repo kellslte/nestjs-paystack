@@ -1,7 +1,22 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { PAYSTACK_MODULE_OPTIONS } from './constants';
-import { PaystackModuleOptions } from './interfaces';
+import {
+  DEFAULT_MAX_RETRY_DELAY,
+  DEFAULT_RETRIES,
+  DEFAULT_RETRY_DELAY,
+  DEFAULT_TIMEOUT,
+  PAYSTACK_API_BASE_URL,
+  PAYSTACK_MODULE_OPTIONS,
+} from './constants';
+import { PaystackModuleAsyncOptions, PaystackModuleOptions } from './interfaces';
 import { PaystackService } from './paystack.service';
+
+const DEFAULT_OPTIONS: Partial<PaystackModuleOptions> = {
+  baseUrl: PAYSTACK_API_BASE_URL,
+  timeout: DEFAULT_TIMEOUT,
+  retries: DEFAULT_RETRIES,
+  retryDelay: DEFAULT_RETRY_DELAY,
+  maxRetryDelay: DEFAULT_MAX_RETRY_DELAY,
+};
 
 @Module({})
 export class PaystackModule {
@@ -11,14 +26,7 @@ export class PaystackModule {
       providers: [
         {
           provide: PAYSTACK_MODULE_OPTIONS,
-          useValue: {
-            baseUrl: 'https://api.paystack.co',
-            timeout: 30000,
-            retries: 3,
-            retryDelay: 1000,
-            maxRetryDelay: 10000,
-            ...options,
-          },
+          useValue: { ...DEFAULT_OPTIONS, ...options },
         },
         PaystackService,
       ],
@@ -27,14 +35,17 @@ export class PaystackModule {
     };
   }
 
-  static forRootAsync(options: any): DynamicModule {
+  static forRootAsync(options: PaystackModuleAsyncOptions): DynamicModule {
     return {
       module: PaystackModule,
       imports: options.imports || [],
       providers: [
         {
           provide: PAYSTACK_MODULE_OPTIONS,
-          useFactory: options.useFactory,
+          useFactory: async (...args: any[]) => ({
+            ...DEFAULT_OPTIONS,
+            ...(await options.useFactory(...args)),
+          }),
           inject: options.inject || [],
         },
         PaystackService,

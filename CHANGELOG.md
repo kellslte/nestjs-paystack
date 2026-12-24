@@ -3,7 +3,47 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).## [1.0.3] - 2025-08-19
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.0.0] - 2026-12-24
+
+### Breaking Changes
+- Writes (`POST`, `PUT`, `DELETE`) are no longer retried on timeouts or 5xx responses, only on `429`. A retried write could charge or transfer twice. Reads are retried as before.
+- `retries: 0` now disables retries. Previously it was treated as the default of 3.
+- Minimum Node.js is now 20.19.0. NestJS 12 is ESM-only and is loaded through `require(esm)`.
+
+### Migration
+
+| 1.x | 2.0 |
+|---|---|
+| `subscription.activate(id, data)` | `subscription.activate({ code, token })` (calls `POST /subscription/enable`) |
+| `subscription.cancel(id)` | `subscription.cancel({ code, token })` (calls `POST /subscription/disable`) |
+| `customer.blacklist(id, data)` / `customer.whitelist(id, data)` | `customer.blacklist(customerCode)` / `customer.whitelist(customerCode)`. Both now send the customer code, which they previously ignored. Use `customer.setRiskAction` for other values. |
+| `customer.deactivateAuthorization(code)` | Unchanged signature, new endpoint (`/customer/authorization/deactivate`) |
+| `dispute.update(id, { resolution, reason, refund_amount })` | `dispute.update(id, { refund_amount, uploaded_filename? })`. To resolve a dispute, use `dispute.resolve(id, { resolution, message, refund_amount })`. |
+| `dispute.uploadEvidence(id, data)` | `dispute.getUploadUrl(id)` |
+| `transaction.checkAuthorization` / `requestReauthorization` / `sendReceipt` | Removed. These endpoints are not in Paystack's current API spec. |
+| `settlement.fetch(id)` | Removed. Use `settlement.transactions(id)`. |
+| `verification.verifyBVN` | Removed. This endpoint is not in Paystack's current API spec. |
+| `bank.listBranches` | Removed. This endpoint is not in Paystack's current API spec. |
+
+### Features
+- Every operation in Paystack's OpenAPI spec is implemented: 163 operations, checked against the spec by the test suite.
+- New resources: `bulkCharge`, `subaccount`, `terminal`, `virtualTerminal`, `directDebit`, `dedicatedAccount`, `applePay`, `paymentRequest`, `product`, `storefront`, `order`, `integration`, `miscellaneous`.
+- New endpoints on existing services: transaction `partialDebit`, `timeline`, `totals`; charge `submitAddress`; customer authorization and direct debit methods; subscription `manageLink`, `sendManageEmail`; page `addProducts`; settlement `transactions`; transfer `bulk`, `export`, `resendOtp`, OTP enable/disable; transfer recipient `bulkCreate`; bank `validate`; dispute `export`, `listByTransaction`, `resolve`, `getUploadUrl`; refund `retryWithCustomerDetails`.
+- Supports NestJS 10, 11 and 12.
+- `PaystackModule.forRootAsync` applies the same defaults as `forRoot`.
+- Path parameters are URL-encoded.
+- `delete` requests can send a body.
+
+### Fixes
+- The `src/...` import paths in the published typings no longer break consumers.
+- `subscription.activate` and `subscription.cancel` called endpoints that do not exist.
+
+### Other
+- Tests moved from Jest to Vitest.
+
+## [1.0.3] - 2025-08-19
 
 ### Bug Fixes
 - update main and types paths in package.json to reflect new directory structure

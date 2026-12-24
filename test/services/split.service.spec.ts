@@ -29,7 +29,7 @@ describe('SplitService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.create(mockData);
 
@@ -43,7 +43,7 @@ describe('SplitService', () => {
       const params = { page: 1, perPage: 10, active: true };
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list(params);
 
@@ -54,7 +54,7 @@ describe('SplitService', () => {
     it('should call get without params when none provided', async () => {
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.list();
 
@@ -68,7 +68,7 @@ describe('SplitService', () => {
       const id = 123;
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.fetch(id);
 
@@ -80,7 +80,7 @@ describe('SplitService', () => {
       const code = 'SPLIT_123';
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.fetch(code);
 
@@ -102,7 +102,7 @@ describe('SplitService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'put').mockResolvedValue(mockResponse);
 
       const result = await service.update(id, updateData);
 
@@ -121,7 +121,7 @@ describe('SplitService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.addSubaccount(id, subaccountData);
 
@@ -139,7 +139,7 @@ describe('SplitService', () => {
 
       const mockResponse = { status: true, message: 'Success', data: {} };
 
-      jest.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'post').mockResolvedValue(mockResponse);
 
       const result = await service.removeSubaccount(id, removeData);
 

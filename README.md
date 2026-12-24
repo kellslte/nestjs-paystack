@@ -88,110 +88,50 @@ interface PaystackModuleOptions {
 }
 ```
 
+## Requirements
+
+- Node.js 20.19+ (or 22.12+ on the 22.x line)
+- NestJS 10, 11 or 12
+
+NestJS 12 ships ESM-only packages. This package stays CommonJS and loads them with `require(esm)`, which works unflagged on the Node versions above. On AWS Lambda, set `NODE_OPTIONS=--experimental-require-module` (see the [NestJS migration guide](https://docs.nestjs.com/migration-guide)).
+
 ## Available Services
 
-### Transaction Service
-- Initialize transaction
-- Verify transaction
-- List transactions
-- Fetch transaction
-- Charge authorization
-- Check authorization
-- Export transactions
-- Request reauthorization
-- Send transaction receipt
+Every operation in Paystack's [OpenAPI spec](https://github.com/PaystackOSS/openapi) is implemented. The test suite checks each operation's method and path against that spec.
 
-### Customer Service
-- Create customer
-- List customers
-- Fetch customer
-- Update customer
-- Validate customer
-- Blacklist/whitelist customer
+| Service | Resource | Methods |
+|---|---|---|
+| `transaction` | Transactions | `initialize`, `verify`, `list`, `fetch`, `timeline`, `totals`, `chargeAuthorization`, `partialDebit`, `export` |
+| `charge` | Direct charges | `create`, `submitPin`, `submitOtp`, `submitPhone`, `submitBirthday`, `submitAddress`, `checkPending` |
+| `customer` | Customers | `create`, `list`, `fetch`, `update`, `validate`, `setRiskAction`, `blacklist`, `whitelist`, `initializeAuthorization`, `verifyAuthorization`, `deactivateAuthorization`, `initializeDirectDebit`, `directDebitActivationCharge`, `mandateAuthorizations` |
+| `plan` | Plans | `create`, `list`, `fetch`, `update` |
+| `subscription` | Subscriptions | `create`, `list`, `fetch`, `activate`, `cancel`, `manageLink`, `sendManageEmail` |
+| `page` | Payment pages | `create`, `list`, `fetch`, `update`, `checkSlug`, `addProducts` |
+| `split` | Split payments | `create`, `list`, `fetch`, `update`, `addSubaccount`, `removeSubaccount` |
+| `subaccount` | Subaccounts | `create`, `list`, `fetch`, `update` |
+| `settlement` | Settlements | `list`, `transactions` |
+| `transfer` | Transfers | `initiate`, `bulk`, `list`, `export`, `fetch`, `finalize`, `verify`, `resendOtp`, `enableOtp`, `disableOtp`, `finalizeDisableOtp` |
+| `transferRecipient` | Transfer recipients | `create`, `bulkCreate`, `list`, `fetch`, `update`, `remove` |
+| `bulkCharge` | Bulk charges | `initiate`, `list`, `fetch`, `charges`, `pause`, `resume` |
+| `balance` | Balance | `check`, `listLedger` |
+| `bank` | Banks | `listBanks`, `validate` |
+| `verification` | Verification | `verifyAccountNumber`, `verifyCardBin` |
+| `dispute` | Disputes | `list`, `export`, `fetch`, `listByTransaction`, `update`, `getUploadUrl`, `resolve`, `addEvidence` |
+| `refund` | Refunds | `create`, `list`, `fetch`, `retryWithCustomerDetails` |
+| `terminal` | Terminals | `sendEvent`, `eventStatus`, `presence`, `list`, `fetch`, `update`, `commissionDevice`, `decommissionDevice` |
+| `virtualTerminal` | Virtual terminals | `create`, `list`, `fetch`, `update`, `deactivate`, `assignDestinations`, `unassignDestinations`, `addSplitCode`, `removeSplitCode` |
+| `directDebit` | Direct debit | `triggerActivationCharge`, `listMandateAuthorizations` |
+| `dedicatedAccount` | Dedicated virtual accounts | `create`, `assign`, `list`, `fetch`, `deactivate`, `requery`, `split`, `removeSplit`, `providers` |
+| `applePay` | Apple Pay domains | `registerDomain`, `listDomains`, `unregisterDomain` |
+| `paymentRequest` | Payment requests | `create`, `list`, `fetch`, `update`, `verify`, `notify`, `totals`, `finalize`, `archive` |
+| `product` | Products | `create`, `list`, `fetch`, `update`, `remove` |
+| `storefront` | Storefronts | `create`, `list`, `fetch`, `update`, `remove`, `verifySlug`, `orders`, `addProducts`, `listProducts`, `publish`, `duplicate` |
+| `order` | Orders | `create`, `list`, `fetch`, `listByProduct`, `validate` |
+| `integration` | Integration settings | `fetchTimeout`, `updateTimeout` |
+| `miscellaneous` | Countries and states | `countries`, `states` |
+| `webhook` | Webhooks (local) | `generateSignature`, `verifySignature`, `verifyAndParse`, `parse` |
 
-### Plan Service
-- Create plan
-- List plans
-- Fetch plan
-- Update plan
-
-### Subscription Service
-- Create subscription
-- List subscriptions
-- Fetch subscription
-- Activate subscription
-- Cancel subscription
-
-### Page Service
-- Create page
-- List pages
-- Fetch page
-- Update page
-- Check slug availability
-
-### Split Service
-- Create split
-- List splits
-- Fetch split
-- Update split
-- Add/subtract split
-
-### Settlement Service
-- List settlements
-- Fetch settlement
-
-### Transfer Service
-- Initiate transfer
-- List transfers
-- Fetch transfer
-- Finalize transfer
-- Verify transfer
-
-### Transfer Recipient Service
-- Create recipient
-- List recipients
-- Fetch recipient
-- Update recipient
-- Delete recipient
-
-### Balance Service
-- Check balance
-- List ledger
-
-### Webhook Service
-- Generate webhook signature
-- Verify webhook signature
-- Verify and parse webhook event
-- Parse webhook payload
-
-### Bank Service
-- List banks
-- List bank branches
-
-### Charge Service
-- Create charge
-- Submit PIN
-- Submit OTP
-- Submit phone
-- Submit birthday
-- Check pending charge
-
-### Dispute Service
-- List disputes
-- Fetch dispute
-- Update dispute
-- Add evidence
-- Upload evidence
-
-### Refund Service
-- Create refund
-- List refunds
-- Fetch refund
-
-### Verification Service
-- Verify account number
-- Verify card BIN
-- Verify BVN
+Upgrading from 1.x? See the migration table in [CHANGELOG.md](CHANGELOG.md#200---2026-12-24).
 
 ## Error Handling
 
@@ -211,22 +151,24 @@ try {
 
 ## Retry Mechanism
 
-Automatic retries with exponential backoff for failed requests:
+Requests are retried with exponential backoff:
 
 ```typescript
 // Configure retries in module options
 PaystackModule.forRoot({
   secretKey: 'your-key',
-  retries: 3,           // Number of retry attempts
+  retries: 3,           // Number of retry attempts (0 disables retries)
   retryDelay: 1000,     // Initial delay in ms
   maxRetryDelay: 10000, // Maximum delay in ms
 })
 ```
 
+Reads (`GET`) are retried on timeouts, network errors and 5xx responses. Writes (`POST`, `PUT`, `DELETE`) are only retried on `429 Too Many Requests`. A write can take effect even when its response is lost, so retrying it on a timeout could charge or transfer twice.
+
 ## Testing
 
 ```bash
-# Run tests
+# Run tests (Vitest)
 npm test
 
 # Run tests in watch mode
@@ -234,6 +176,9 @@ npm run test:watch
 
 # Run tests with coverage
 npm run test:cov
+
+# Build and smoke-test the package in a Nest application context
+npm run test:smoke
 ```
 
 ## Version Management & Releases

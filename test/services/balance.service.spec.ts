@@ -29,7 +29,7 @@ describe('BalanceService', () => {
         ],
       };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.check();
 
@@ -43,7 +43,7 @@ describe('BalanceService', () => {
       const params = { page: 1, perPage: 10, from: '2024-01-01', to: '2024-01-31' };
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.listLedger(params);
 
@@ -54,7 +54,7 @@ describe('BalanceService', () => {
     it('should call get without params when none provided', async () => {
       const mockResponse = { status: true, message: 'Success', data: [] };
 
-      jest.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
+      vi.spyOn(service as any, 'get').mockResolvedValue(mockResponse);
 
       const result = await service.listLedger();
 

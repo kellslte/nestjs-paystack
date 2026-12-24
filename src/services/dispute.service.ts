@@ -1,4 +1,4 @@
-import { BaseService } from '../base.service';
+import { BaseService, route } from '../base.service';
 import {
   AddEvidenceRequest,
   AddEvidenceResponse,
@@ -6,10 +6,9 @@ import {
   ListDisputesRequest,
   ListDisputesResponse,
   PaystackModuleOptions,
+  ResolveDisputeRequest,
   UpdateDisputeRequest,
   UpdateDisputeResponse,
-  UploadEvidenceRequest,
-  UploadEvidenceResponse,
 } from '../interfaces';
 
 export class DisputeService extends BaseService {
@@ -21,22 +20,31 @@ export class DisputeService extends BaseService {
     return this.get<ListDisputesResponse>('/dispute', params);
   }
 
+  async export(params?: ListDisputesRequest): Promise<any> {
+    return this.get('/dispute/export', params);
+  }
+
   async fetch(id: number): Promise<FetchDisputeResponse | any> {
-    return this.get<FetchDisputeResponse>(`/dispute/${id}`);
+    return this.get<FetchDisputeResponse>(route`/dispute/${id}`);
+  }
+
+  async listByTransaction(transactionId: number): Promise<ListDisputesResponse | any> {
+    return this.get<ListDisputesResponse>(route`/dispute/transaction/${transactionId}`);
   }
 
   async update(id: number, data: UpdateDisputeRequest): Promise<UpdateDisputeResponse | any> {
-    return this.put<UpdateDisputeResponse>(`/dispute/${id}`, data);
+    return this.put<UpdateDisputeResponse>(route`/dispute/${id}`, data);
+  }
+
+  async getUploadUrl(id: number): Promise<any> {
+    return this.get(route`/dispute/${id}/upload_url`);
+  }
+
+  async resolve(id: number, data: ResolveDisputeRequest): Promise<any> {
+    return this.put(route`/dispute/${id}/resolve`, data);
   }
 
   async addEvidence(id: number, data: AddEvidenceRequest): Promise<AddEvidenceResponse | any> {
-    return this.post<AddEvidenceResponse>(`/dispute/${id}/evidence`, data);
-  }
-
-  async uploadEvidence(
-    id: number,
-    data: UploadEvidenceRequest,
-  ): Promise<UploadEvidenceResponse | any> {
-    return this.post<UploadEvidenceResponse>(`/dispute/${id}/evidence/upload`, data);
+    return this.post<AddEvidenceResponse>(route`/dispute/${id}/evidence`, data);
   }
 }

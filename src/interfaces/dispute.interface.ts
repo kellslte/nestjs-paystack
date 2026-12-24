@@ -79,8 +79,15 @@ export interface FetchDisputeResponse {
 
 export interface UpdateDisputeRequest {
   refund_amount: number;
+  uploaded_filename?: string;
+}
+
+export interface ResolveDisputeRequest {
   resolution: 'merchant-accepted' | 'declined';
-  reason: string;
+  message: string;
+  refund_amount: number;
+  uploaded_filename?: string;
+  evidence?: number;
 }
 
 export interface UpdateDisputeResponse {

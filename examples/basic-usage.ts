@@ -243,3 +243,34 @@ export class PaymentService {
     }
   }
 }
+
+// Example 9: Subaccounts, dedicated accounts and payment requests
+@Injectable()
+export class MarketplaceService {
+  constructor(private readonly paystackService: PaystackService) {}
+
+  async onboardSeller(sellerId: string, bankCode: string, accountNumber: string) {
+    const subaccount = await this.paystackService.subaccount.create({
+      business_name: `Seller ${sellerId}`,
+      settlement_bank: bankCode,
+      account_number: accountNumber,
+      percentage_charge: 2.5,
+    });
+
+    const account = await this.paystackService.dedicatedAccount.create({
+      customer: sellerId,
+      subaccount: subaccount.data.subaccount_code,
+    });
+
+    return account;
+  }
+
+  async requestPayment(customerCode: string, amount: number) {
+    return this.paystackService.paymentRequest.create({
+      customer: customerCode,
+      amount,
+      description: 'Invoice #1001',
+      send_notification: true,
+    });
+  }
+}

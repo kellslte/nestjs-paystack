@@ -1,3 +1,4 @@
+import type { Mocked } from 'vitest';
 import { BaseService } from '../src/base.service';
 import { HttpClient } from '../src/http-client';
 
@@ -21,14 +22,14 @@ class TestService extends BaseService {
 }
 
 // Mock HttpClient
-jest.mock('../src/http-client');
+vi.mock('../src/http-client');
 
 describe('BaseService', () => {
   let service: TestService;
-  let mockHttpClient: jest.Mocked<HttpClient>;
+  let mockHttpClient: Mocked<HttpClient>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     service = new TestService({
       secretKey: 'test-secret-key',
@@ -39,7 +40,7 @@ describe('BaseService', () => {
       maxRetryDelay: 10000,
     });
 
-    mockHttpClient = service['httpClient'] as jest.Mocked<HttpClient>;
+    mockHttpClient = service['httpClient'] as Mocked<HttpClient>;
   });
 
   it('should be defined', () => {
@@ -183,6 +184,7 @@ describe('BaseService', () => {
           retries: 3,
           retryDelay: 1000,
           maxRetryDelay: 10000,
+          shouldRetry: expect.any(Function),
         },
       );
       expect(result).toEqual(mockResponse.data);
@@ -217,6 +219,7 @@ describe('BaseService', () => {
           retries: 3,
           retryDelay: 1000,
           maxRetryDelay: 10000,
+          shouldRetry: expect.any(Function),
         },
       );
       expect(result).toEqual(mockResponse.data);
@@ -249,6 +252,7 @@ describe('BaseService', () => {
           retries: 3,
           retryDelay: 1000,
           maxRetryDelay: 10000,
+          shouldRetry: expect.any(Function),
         },
       );
       expect(result).toEqual(mockResponse.data);
